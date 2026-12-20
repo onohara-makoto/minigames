@@ -72,20 +72,23 @@ main{max-width:1100px;margin:0 auto;padding:0 16px 56px}
 body:has(.game.fit){height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 body:has(.game.fit) .top{width:100%;padding-block:8px}
 body:has(.game.fit) main{flex:1;min-height:0;width:100%;padding-bottom:12px;display:flex}
-.game.fit{flex:1;min-height:0;width:100%;max-width:640px;display:flex;flex-direction:column}
+.game.fit{flex:1;min-height:0;width:100%;max-width:1100px;display:flex;flex-direction:column}
 .game.fit h1{font-size:clamp(24px,6vw,32px);margin:0 0 8px}
 .game.fit .gbody{flex:1;min-height:0;display:flex;flex-direction:column}
 .game.fit .bar{margin-bottom:6px;align-items:center;gap:6px}
 .lbl{font-weight:800;font-size:14px}
-.seg.num button{padding:0 11px}
+.selw{position:relative;display:inline-flex}
+.selw::after{content:'';position:absolute;right:14px;top:50%;width:8px;height:8px;border:solid var(--ink);border-width:0 3px 3px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.sel{appearance:none;font:inherit;font-weight:800;font-size:16px;color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:99px;min-height:44px;padding:0 38px 0 16px;cursor:pointer}
 .sm{border:3px solid var(--ink);background:var(--paper);border-radius:99px;min-height:44px;padding:0 12px;font-weight:800;cursor:pointer;margin-inline-start:auto}
 .mline{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 12px;margin-bottom:6px}
 .mline .status{font-size:17px;margin:0;min-height:0}
 .mstats{margin:0;font-size:14px;white-space:nowrap}
 .mstats b{font-size:16px;font-variant-numeric:tabular-nums}
 .memwrap{flex:1;min-height:0;container-type:size;display:grid;place-items:center}
-.memwrap .mem{--g:8px;gap:var(--g);grid-template-columns:repeat(var(--cols),minmax(0,1fr));width:min(100cqw,calc((100cqh - (var(--rows) - 1) * var(--g)) * 3 * var(--cols) / (4 * var(--rows)) + (var(--cols) - 1) * var(--g)))}
 .memwrap .mc .f,.memwrap .mc .b{border-width:2.5px;border-radius:10px}
+.mem.dense .mc .f,.mem.dense .mc .b{border-width:2px;border-radius:7px}
+.mem.dense .mc .b{background:radial-gradient(circle at 30% 30%,#fff 0 4px,transparent 5px),radial-gradient(circle at 68% 62%,#fff 0 5px,transparent 6px),radial-gradient(circle at 30% 80%,#fff 0 3px,transparent 4px),var(--red)}
 .memwrap .mc .f{container-type:inline-size}
 .mc .f small{white-space:nowrap;line-height:1.2}
 @container (max-width:76px){.mc .f small{display:none}.mc .f{grid-template-rows:minmax(0,1fr)}}
