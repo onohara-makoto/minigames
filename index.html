@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ミニゲーム広場</title>
+<meta name="claude:search" content="スマホのブラウザで遊べるミニゲーム集。最初の画面で絵のついたカードからゲームを選び、まるばつゲーム（三目並べ）をCPUやふたりで、森の絵柄の神経衰弱（メモリーゲーム）をひとりで遊べる。黄色地に太い線とおもちゃのような立体感のあるデザイン。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#1c1933);--ink:light-dark(#1d1a2f,#fff1cf);--paper:light-dark(#fffdf6,#2b2750);--soft:light-dark(#fff1a6,#3a3466);--red:#ff5a36;--teal:light-dark(#11938d,#3fd0c6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1100px;margin:0 auto;padding:14px 16px}
+.logo{font-weight:800;font-size:19px;white-space:nowrap;text-decoration:none;display:flex;gap:8px;align-items:center;min-height:44px}
+.logo svg{width:30px;height:30px}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:3px solid var(--ink);border-radius:99px;background:var(--paper);font-weight:800;text-decoration:none;white-space:nowrap}
+body[data-view=home] .back{display:none}
+main{max-width:1100px;margin:0 auto;padding:0 16px 56px}
+.hero h1{font-size:clamp(32px,7vw,52px);line-height:1.05;margin:12px 0 10px;font-weight:800}
+.hero p{margin:0 0 28px;font-size:17px;max-width:36em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:22px}
+.card{display:flex;flex-direction:column;background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink);text-decoration:none;overflow:hidden;transition:transform .15s,box-shadow .15s}
+.card:hover,.card:focus-visible{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)}
+.card:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--ink)}
+.art{background:var(--c);aspect-ratio:4/3;display:grid;place-items:center;border-bottom:3px solid var(--ink)}
+.art svg{width:68%;height:auto}
+.card .body{padding:14px 18px 18px}
+.card h2{margin:0 0 4px;font-size:22px;font-weight:800;line-height:1.25}
+.card p{margin:0 0 12px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tags span{font-size:13px;border:2px solid var(--ink);border-radius:99px;padding:1px 10px}
+.soon{border-style:dashed;box-shadow:none;background:transparent;justify-content:center;min-height:180px}
+.soon .body{text-align:center}
+.game{max-width:480px;margin:0 auto}
+.game h1{font-size:clamp(30px,7vw,40px);line-height:1.05;margin:6px 0 14px;font-weight:800}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.seg{display:inline-flex;border:3px solid var(--ink);border-radius:99px;overflow:hidden;background:var(--paper)}
+.seg button{border:0;background:none;min-height:44px;padding:0 16px;cursor:pointer;font-weight:800}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.status{font-size:20px;font-weight:800;margin:4px 0 12px;min-height:1.6em}
+.btn{border:3px solid var(--ink);background:var(--red);color:#fff;border-radius:99px;min-height:50px;padding:0 24px;font-weight:800;font-size:17px;box-shadow:4px 4px 0 var(--ink);cursor:pointer}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.acts{display:flex;justify-content:center;margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+.stat{background:var(--paper);border:3px solid var(--ink);border-radius:14px;text-align:center;padding:6px 4px}
+.stat b{display:block;font-size:24px;line-height:1.15;white-space:nowrap}
+.stat span{font-size:13px}
+.ttt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;background:var(--ink);padding:10px;border-radius:22px;aspect-ratio:1}
+.ttt button{background:var(--paper);border:0;border-radius:14px;cursor:pointer;display:grid;place-items:center;padding:14%}
+.ttt button:disabled{cursor:default;opacity:1}
+.ttt button.win{background:var(--soft)}
+.ttt svg{width:100%;height:100%}
+.new svg *{stroke-dasharray:100;stroke-dashoffset:100;animation:draw .35s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;perspective:900px}
+.mc{aspect-ratio:3/4;border:0;padding:0;background:none;cursor:pointer;position:relative;transform-style:preserve-3d;transition:transform .35s}
+.mc.up,.mc.got{transform:rotateY(180deg)}
+.mc .f,.mc .b{position:absolute;inset:0;border:3px solid var(--ink);border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center}
+.mc .b{background:radial-gradient(circle at 28% 26%,#fff 0 7px,transparent 8px),radial-gradient(circle at 72% 20%,#fff 0 5px,transparent 6px),radial-gradient(circle at 64% 58%,#fff 0 8px,transparent 9px),radial-gradient(circle at 26% 76%,#fff 0 5px,transparent 6px),radial-gradient(circle at 78% 86%,#fff 0 4px,transparent 5px),var(--red)}
+.mc .f{background:var(--paper);transform:rotateY(180deg);grid-template-rows:minmax(0,1fr) auto;padding:12% 6% 6%}
+.mc .f svg{width:82%;height:100%}
+.mc .f small{font-size:13px;font-weight:800}
+.mc.got .f{background:var(--soft);animation:pop .4s ease-out}
+@keyframes pop{50%{scale:1.08}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.new svg *{stroke-dashoffset:0}}
+</style>
+</head>
+<body data-view="home">
+<header class="top">
+  <a class="logo" href="#"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 34C6 17 19 7 32 7s26 10 26 27z" fill="#ff5a36" stroke="currentColor" stroke-width="4"/><circle cx="21" cy="22" r="4" fill="#fff"/><circle cx="39" cy="16" r="3" fill="#fff"/><circle cx="45" cy="27" r="3.5" fill="#fff"/><path d="M23 34h18l2 19a4 4 0 0 1-4 4H25a4 4 0 0 1-4-4z" fill="#fffdf6" stroke="currentColor" stroke-width="4"/></svg>ミニゲーム広場</a>
+  <a class="back" href="#">← もどる</a>
+</header>
+<main id="view"></main>
+<script src="js/registry.js"></script>
+<script src="js/games/tictactoe.js"></script>
+<script src="js/games/memory.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
