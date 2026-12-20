@@ -68,6 +68,28 @@ main{max-width:1100px;margin:0 auto;padding:0 16px 56px}
 .mc .f small{font-size:13px;font-weight:800}
 .mc.got .f{background:var(--soft);animation:pop .4s ease-out}
 @keyframes pop{50%{scale:1.08}}
+/* 画面にぴったり収めるゲーム（fit:true）：スクロールなし */
+body:has(.game.fit){height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+body:has(.game.fit) .top{width:100%;padding-block:8px}
+body:has(.game.fit) main{flex:1;min-height:0;width:100%;padding-bottom:12px;display:flex}
+.game.fit{flex:1;min-height:0;width:100%;max-width:640px;display:flex;flex-direction:column}
+.game.fit h1{font-size:clamp(24px,6vw,32px);margin:0 0 8px}
+.game.fit .gbody{flex:1;min-height:0;display:flex;flex-direction:column}
+.game.fit .bar{margin-bottom:6px;align-items:center;gap:6px}
+.lbl{font-weight:800;font-size:14px}
+.seg.num button{padding:0 11px}
+.sm{border:3px solid var(--ink);background:var(--paper);border-radius:99px;min-height:44px;padding:0 12px;font-weight:800;cursor:pointer;margin-inline-start:auto}
+.mline{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 12px;margin-bottom:6px}
+.mline .status{font-size:17px;margin:0;min-height:0}
+.mstats{margin:0;font-size:14px;white-space:nowrap}
+.mstats b{font-size:16px;font-variant-numeric:tabular-nums}
+.memwrap{flex:1;min-height:0;container-type:size;display:grid;place-items:center}
+.memwrap .mem{--g:8px;gap:var(--g);grid-template-columns:repeat(var(--cols),minmax(0,1fr));width:min(100cqw,calc((100cqh - (var(--rows) - 1) * var(--g)) * 3 * var(--cols) / (4 * var(--rows)) + (var(--cols) - 1) * var(--g)))}
+.memwrap .mc .f,.memwrap .mc .b{border-width:2.5px;border-radius:10px}
+.memwrap .mc .f{container-type:inline-size}
+.mc .f small{white-space:nowrap;line-height:1.2}
+@container (max-width:76px){.mc .f small{display:none}.mc .f{grid-template-rows:minmax(0,1fr)}}
+@media(max-height:620px){.game.fit h1{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.new svg *{stroke-dashoffset:0}}
 </style>
 </head>

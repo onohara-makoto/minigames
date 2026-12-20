@@ -30,7 +30,7 @@
     document.body.dataset.view = g ? 'game' : 'home';
     if (!g) { curId = ''; home(); document.title = base; return; }
     curId = g.id;
-    view.innerHTML = `<section class="game"><h1>${g.title}</h1><div class="gbody"></div></section>`;
+    view.innerHTML = `<section class="game${g.fit ? ' fit' : ''}"><h1>${g.title}</h1><div class="gbody"></div></section>`;
     cur = g.mount(view.querySelector('.gbody'), saved?.id === g.id ? saved.state : null);
     document.title = `${g.title} | ${base}`;
     scrollTo(0, 0);

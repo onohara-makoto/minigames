@@ -7,10 +7,17 @@
     ['つき', '<path d="M38 6a26 26 0 1 0 20 40A21 21 0 0 1 38 6z" fill="#7b6cf6"/>'],
     ['ほし', '<path d="M32 6l7.6 16 17.4 2.2-12.8 12 3.3 17.3L32 45l-15.5 8.5 3.3-17.3-12.8-12L24.4 22z" fill="#ff8a00"/>'],
     ['はな', '<g fill="#ff6fa8"><circle cx="32" cy="17" r="10"/><circle cx="47" cy="29" r="10"/><circle cx="41" cy="46" r="10"/><circle cx="23" cy="46" r="10"/><circle cx="17" cy="29" r="10"/></g><circle cx="32" cy="33" r="7" fill="#ffd23f"/>'],
-    ['しずく', '<path d="M32 6C24 20 14 30 14 40a18 18 0 0 0 36 0C50 30 40 20 32 6z" fill="#2f8be6"/><ellipse cx="25" cy="41" rx="4" ry="7" fill="#fff" opacity=".5"/>']
+    ['しずく', '<path d="M32 6C24 20 14 30 14 40a18 18 0 0 0 36 0C50 30 40 20 32 6z" fill="#2f8be6"/><ellipse cx="25" cy="41" rx="4" ry="7" fill="#fff" opacity=".5"/>'],
+    ['かたつむり', '<path d="M8 52h42a8 8 0 0 0 8-8v-6" fill="none" stroke="#9c7a56" stroke-width="7" stroke-linecap="round"/><path d="M55 36l-4-11M59 36l3-11" stroke="#9c7a56" stroke-width="3" stroke-linecap="round"/><circle cx="29" cy="33" r="17" fill="#f0b23e"/><path d="M29 33a3 3 0 1 1 5 2a8 8 0 1 1-12-6a12 12 0 1 1-3 14" fill="none" stroke="#8a5a16" stroke-width="3" stroke-linecap="round"/>'],
+    ['くも', '<path d="M17 50a11 11 0 0 1-1-22a15 15 0 0 1 29-5a13 13 0 0 1 5 27z" fill="#9fb8d6"/>'],
+    ['ちょうちょ', '<g fill="#14b8a6"><ellipse cx="19" cy="22" rx="13" ry="14"/><ellipse cx="45" cy="22" rx="13" ry="14"/><ellipse cx="21" cy="45" rx="10" ry="11"/><ellipse cx="43" cy="45" rx="10" ry="11"/></g><rect x="29" y="14" width="6" height="40" rx="3" fill="#8a5a16"/>'],
+    ['さくらんぼ', '<path d="M21 42C23 28 30 15 44 7M43 42C40 30 40 18 44 7" fill="none" stroke="#3fae49" stroke-width="3.5" stroke-linecap="round"/><circle cx="21" cy="46" r="11" fill="#c2185b"/><circle cx="43" cy="46" r="11" fill="#c2185b"/>']
   ];
   const svg = d => `<svg viewBox="0 0 64 64" aria-hidden="true">${d}</svg>`;
-  const SIZES = { s: { pairs: 6, label: '12まい' }, m: { pairs: 8, label: '16まい' } };
+  // 枚数ごとの並べ方（4列。ベストの保存キーは s・m を引き継ぐ）
+  const SIZES = { s: { pairs: 6, rows: 3 }, m: { pairs: 8, rows: 4 }, l: { pairs: 10, rows: 5 }, xl: { pairs: 12, rows: 6 } };
+  const COLS = 4;
+  const SIZE_KEY = 'minigames.memory.size';
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const fmt = t => { const s = Math.floor(t / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
   const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
@@ -23,6 +30,7 @@
     desc: 'カードをめくって、同じ絵のペアをさがそう。少ない手数でクリアできるかな。',
     tags: ['ひとり', '記憶力', '2分'],
     color: '#9fe0c8',
+    fit: true,
     art: `<svg viewBox="0 0 140 110" aria-hidden="true">
       <g transform="rotate(-12 40 56)"><rect x="16" y="22" width="46" height="62" rx="8" fill="#ff5a36" stroke="#1d1a2f" stroke-width="4"/><g fill="#fff"><circle cx="30" cy="38" r="5"/><circle cx="48" cy="58" r="6"/><circle cx="31" cy="72" r="4"/></g></g>
       <g transform="rotate(12 100 56)"><rect x="78" y="22" width="46" height="62" rx="8" fill="#ff5a36" stroke="#1d1a2f" stroke-width="4"/><g fill="#fff"><circle cx="92" cy="40" r="4"/><circle cx="108" cy="54" r="6"/><circle cx="94" cy="70" r="5"/></g></g>
@@ -30,7 +38,7 @@
       <g transform="translate(51 24) scale(.6)">${ITEMS[0][1]}</g></svg>`,
 
     mount(el, saved) {
-      let s = saved?.deck ? saved : fresh('s');
+      let s = saved?.deck && SIZES[saved.size] ? saved : fresh(SIZES[load(SIZE_KEY)] ? load(SIZE_KEY) : 's');
       let lock = false, t0 = 0, tick = 0, wait = 0;
       const now = () => s.elapsed + (t0 ? Date.now() - t0 : 0);
       const start = () => { if (!t0 && !s.done) { t0 = Date.now(); tick = setInterval(stats, 500); } };
@@ -54,22 +62,24 @@
         });
         const left = SIZES[s.size].pairs - s.got.length / 2;
         q('.status').textContent = s.done
-          ? `クリア！ ${s.moves}手・${fmt(s.elapsed)}${s.newBest ? '　ベスト更新！' : ''}`
-          : s.moves === 0 && !s.open.length ? 'カードを2まいめくってね' : `のこり ${left} ペア`;
+          ? `クリア！${s.newBest ? ' ベスト更新！' : ''}`
+          : s.moves === 0 && !s.open.length ? '2まいめくってね' : `のこり ${left} ペア`;
         stats();
       };
 
       const build = () => {
+        const z = SIZES[s.size];
         el.innerHTML = `
-          <div class="bar"><div class="seg" role="group" aria-label="まいすう">${Object.entries(SIZES).map(([k, v]) => `<button data-size="${k}" aria-pressed="${k === s.size}">${v.label}</button>`).join('')}</div></div>
-          <p class="status" aria-live="polite"></p>
-          <div class="mem">${s.deck.map((id, i) => `<button class="mc" data-i="${i}"><span class="b"></span><span class="f">${svg(ITEMS[id][1])}<small>${ITEMS[id][0]}</small></span></button>`).join('')}</div>
-          <div class="stats">
-            <div class="stat"><b class="mv">0</b><span>手数</span></div>
-            <div class="stat"><b class="tm">0:00</b><span>タイム</span></div>
-            <div class="stat"><b class="bs">−</b><span>ベスト</span></div>
+          <div class="bar">
+            <span class="lbl" id="mz">まい数</span>
+            <div class="seg num" role="group" aria-labelledby="mz">${Object.entries(SIZES).map(([k, v]) => `<button data-size="${k}" aria-pressed="${k === s.size}">${v.pairs * 2}</button>`).join('')}</div>
+            <button class="sm" data-act="new">やりなおす</button>
           </div>
-          <div class="acts"><button class="btn" data-act="new">シャッフルして、はじめから</button></div>`;
+          <div class="mline">
+            <p class="status" aria-live="polite"></p>
+            <p class="mstats">手数 <b class="mv">0</b>・<b class="tm">0:00</b>・ベスト <b class="bs">−</b></p>
+          </div>
+          <div class="memwrap"><div class="mem" style="--cols:${COLS};--rows:${z.rows}">${s.deck.map((id, i) => `<button class="mc" data-i="${i}"><span class="b"></span><span class="f">${svg(ITEMS[id][1])}<small>${ITEMS[id][0]}</small></span></button>`).join('')}</div></div>`;
         update();
       };
 
@@ -100,6 +110,7 @@
 
       const restart = size => {
         clearTimeout(wait); clearInterval(tick); t0 = 0; lock = false;
+        keep(SIZE_KEY, size);
         s = fresh(size); build();
       };
 
